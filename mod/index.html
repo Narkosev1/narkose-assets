@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="de"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d0d33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>HoneyLake Mod-Steuerpult</title>
+<style>
+@font-face{font-family:Anton;src:url(anton.ttf)}@font-face{font-family:Mont;src:url(mont.ttf);font-weight:100 900}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#0f0719;color:#fff;font-family:Mont,system-ui,sans-serif}
+body{min-height:100vh;background:linear-gradient(180deg,#1d0d33,#0f0719 60%)}
+.wrap{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 96px)}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}.top img{height:44px}.top .t{font-family:Anton;font-size:22px;color:#ffc23d;line-height:1}.top .s{font-size:11px;font-weight:800;color:#bfa8e8}
+.pill{flex:none;margin-left:auto;font-size:10px;font-weight:900;padding:5px 9px;border-radius:20px;background:rgba(255,46,77,.15);color:#ff8296;border:1px solid rgba(255,46,77,.5);white-space:nowrap}
+.pill.live{background:rgba(61,255,138,.15);color:#3dff8a;border-color:rgba(61,255,138,.5)}
+.card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:13px;margin-bottom:11px}
+.h{font-family:Anton;font-size:17px;color:#ffc23d;letter-spacing:.5px;margin-bottom:9px;display:flex;align-items:center;gap:8px}.h small{margin-left:auto;font-family:Mont;font-size:10px;color:#bfa8e8;font-weight:800}
+.h .rf{margin-left:auto;font-family:Mont;font-size:11px;font-weight:900;color:#ffc23d;background:rgba(255,194,61,.12);border:0;border-radius:10px;padding:5px 9px}
+button{font-family:Mont;cursor:pointer;color:#fff}
+button:active{transform:scale(.97)}
+.big{width:100%;border:0;border-radius:18px;padding:16px;font-family:Anton;font-size:23px;letter-spacing:1px;background:linear-gradient(90deg,#ff3fa4,#8a3cff);box-shadow:0 10px 30px rgba(255,63,164,.3)}
+.big.on{background:#ff2e4d;box-shadow:0 10px 30px rgba(255,46,77,.35)}
+.chips{display:flex;gap:6px;margin-top:9px}.chip{flex:1;text-align:center;padding:9px 0;border-radius:12px;background:rgba(255,255,255,.07);font-weight:900;font-size:13px;border:0}.chip.sel{background:#ffc23d;color:#2a1300}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g{display:flex;align-items:center;gap:8px;padding:12px 10px;border-radius:14px;background:linear-gradient(160deg,rgba(60,28,100,.9),rgba(30,14,52,.9));border:1px solid rgba(255,255,255,.1);font-weight:900;font-size:13.5px;text-align:left}
+.g span{font-size:20px}.g.run{border-color:#3dff8a;box-shadow:0 0 0 2px rgba(61,255,138,.25)}
+.mini{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.mini button{flex:1 1 30%;border:0;border-radius:12px;padding:10px 6px;background:rgba(255,255,255,.08);font-weight:900;font-size:12px}
+.stop{width:100%;margin-top:9px;border-radius:14px;padding:12px;background:rgba(255,46,77,.18);border:2px solid #ff2e4d;color:#ff8296;font-weight:900;font-size:15px}
+.live{display:flex;gap:10px;align-items:center;font-size:13px;font-weight:700;color:#d9c6ff}.live b{display:block;color:#fff;font-size:15px}
+.tg{display:flex;align-items:center;padding:10px 2px;font-weight:800;font-size:14px;border-bottom:1px solid rgba(255,255,255,.07)}.tg:last-child{border:0}
+.sw{margin-left:auto;width:50px;height:28px;border-radius:20px;background:#4a3a63;position:relative;border:0;padding:0}.sw:after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}.sw.on{background:#3dff8a}.sw.on:after{left:25px}
+.sbtn{margin-left:auto;padding:7px 13px;border-radius:10px;background:rgba(255,46,77,.2);color:#ff8296;font-size:12px;font-weight:900;border:0}
+.inp{width:100%;padding:12px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:16px;margin-bottom:7px;font-family:Mont;outline:none}
+.inp:focus{border-color:#ffc23d}
+.row{display:flex;gap:7px}.row .inp{flex:1;min-width:0}
+.lbl{font-size:11px;font-weight:900;color:#bfa8e8;letter-spacing:1px;margin:4px 0 5px}
+.pm{display:flex;gap:7px}.pm button{flex:1;padding:12px;border-radius:12px;font-weight:900;font-size:15px;border:0}.plus{background:#2fbf6a}.minus{background:#c9354d}
+.top5 div{display:flex;font-weight:800;font-size:13px;padding:5px 2px}.top5 b{color:#ffc23d;width:22px}.top5 i{margin-left:auto;font-style:normal;font-family:Anton;color:#ffe08a}
+.bot{font-size:12px;font-weight:700;color:#d9c6ff;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);word-break:break-word}.bot b{color:#3dff8a}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);width:calc(100% - 24px);max-width:500px;display:flex;background:rgba(10,4,20,.94);border-radius:20px;padding:6px;border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(8px);z-index:5}
+.tabs button{flex:1;border:0;background:none;font-size:10px;font-weight:900;color:#9d88c2;padding:6px 0;border-radius:14px}.tabs button span{display:block;font-size:19px}.tabs .a{color:#ffc23d;background:rgba(255,194,61,.12)}
+.seg{display:flex;background:rgba(0,0,0,.35);border-radius:14px;padding:4px;margin-bottom:11px}.seg button{flex:1;border:0;background:none;padding:9px 0;border-radius:11px;font-weight:900;font-size:12px;color:#bfa8e8}.seg .a{background:#ffc23d;color:#2a1300}
+.opt{display:flex;align-items:center;gap:8px;margin-bottom:6px}.opt .n{width:28px;height:28px;border-radius:8px;background:#8a3cff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex:none}.opt .inp{margin:0}
+.ok{width:30px;height:30px;border-radius:50%;border:2px solid #4a3a63;flex:none;background:none;padding:0}.ok.y{background:#3dff8a;border-color:#3dff8a}.ok.y:after{content:'✓';color:#06301a;font-weight:900}
+.add{width:100%;text-align:center;font-size:12px;font-weight:900;color:#ffc23d;padding:8px;border:1px dashed rgba(255,194,61,.5);border-radius:12px;margin-bottom:9px;background:none}
+.two{display:flex;gap:7px}.two button{flex:1;border:0;border-radius:14px;padding:14px 4px;font-weight:900;font-size:14px}.go{background:linear-gradient(90deg,#ff3fa4,#8a3cff)}.save{background:rgba(255,255,255,.1)}
+.note{font-size:11px;color:#9d88c2;font-weight:700;line-height:1.5;margin-top:8px}
+.lock{font-size:10.5px;color:#3dff8a;font-weight:800;margin-top:8px;text-align:center}
+.q{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.07);font-size:12.5px;font-weight:800}.q small{display:block;color:#9d88c2;font-size:10px}.q .pl{margin-left:auto;padding:8px 12px;border-radius:10px;background:#2fbf6a;font-size:12px;font-weight:900;border:0}.q .del{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.08);font-size:12px;border:0}
+.bar{margin-bottom:8px}.bar .t{display:flex;font-weight:800;font-size:13px;margin-bottom:4px}.bar .t i{margin-left:auto;font-style:normal;color:#ffc23d}.bar .b{height:12px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden}.bar .b div{height:100%;border-radius:8px;background:linear-gradient(90deg,#ff3fa4,#ffc23d);transition:width .4s}
+.login{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:9vh}.login img{height:170px;margin-bottom:8px}
+.login h1{font-family:Anton;font-weight:400;font-size:34px;color:#ffc23d;margin:6px 0}.login p{font-size:14px;color:#d9c6ff;font-weight:700;line-height:1.5;margin:6px 10px 24px}
+.tw{width:100%;border:0;border-radius:16px;padding:16px;font-weight:900;font-size:17px;background:#9146ff}
+.warn{background:rgba(255,46,77,.15);border:1px solid rgba(255,46,77,.5);color:#ffb3c0;border-radius:14px;padding:11px;font-size:13px;font-weight:800;margin-bottom:11px;line-height:1.45}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%) translateY(-200%);visibility:hidden;background:#2fbf6a;color:#fff;font-weight:900;font-size:14px;padding:11px 16px;border-radius:14px;transition:transform .25s;z-index:9;max-width:92%;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0);visibility:visible}.toast.err{background:#c9354d}
+.hide{display:none!important}
+.out{margin-top:6px;font-size:11px;font-weight:900;color:#9d88c2;background:none;border:0;text-decoration:underline}
+</style></head>
+<body>
+<div class="wrap">
+  <!-- LOGIN -->
+  <div id="vLogin" class="login hide">
+    <img src="logo.png" alt=""><h1>MOD-STEUERPULT</h1>
+    <p>Steuere die HoneyLake Stream-Spiele von <b id="chanName">Narkose</b> direkt vom Handy.</p>
+    <button class="tw" onclick="login()">Mit Twitch anmelden</button>
+    <div class="note">Nur für den Streamer und seine Mods. Jeder Knopf schickt einen kurzen Befehl in den Chat – das Stream-Tool prüft, ob du Mod bist, und löscht den Befehl sofort wieder. Dein Zugang bleibt nur auf diesem Handy gespeichert.</div>
+  </div>
+
+  <!-- APP -->
+  <div id="vApp" class="hide">
+    <div class="top"><img src="logo.png" alt=""><div><div class="t">STEUERPULT</div><div class="s" id="who">–</div></div><div class="pill" id="conn">● GETRENNT</div></div>
+    <div class="warn hide" id="notMod"></div>
+
+    <!-- LIVE -->
+    <section id="tLive">
+      <div class="card"><div class="h">JETZT LIVE <button class="rf" onclick="askStatus(true)">↻ Aktualisieren</button></div>
+        <div class="live"><div><b id="stGame">Noch kein Status</b><span id="stInfo">Tippe auf Aktualisieren</span></div></div></div>
+      <div class="card"><button class="big" id="pzBtn" onclick="pauseToggle()">⏸️ PAUSE-BILDSCHIRM</button>
+        <div class="chips" id="pzChips"><button class="chip" data-m="0">ohne</button><button class="chip" data-m="3">3</button><button class="chip sel" data-m="5">5 Min</button><button class="chip" data-m="10">10</button><button class="chip" data-m="15">15</button></div>
+        <div class="mini hide" id="pzMore"><button onclick="hl('pause +2')">＋2 Minuten</button><button onclick="hl('pause +5')">＋5 Minuten</button></div></div>
+      <div class="card"><div class="h">SPIELE</div><div class="grid" id="games"></div>
+        <div class="mini"><button onclick="hl('auflösen')">✅ Auflösen</button><button onclick="hl('anheizen')">🔥 Kessel anheizen</button><button onclick="hl('hinweis')">🔎 Hinweis</button><button onclick="hl('ziehen')">🎁 Gewinner ziehen</button><button onclick="hl('top')">🏆 Bestenliste</button><button onclick="hl('gewinnerweg')">🙈 Gewinner weg</button></div>
+        <button class="stop" onclick="if(confirmTap(this))hl('stop')">⛔ ALLES STOPPEN</button></div>
+    </section>
+
+    <!-- FRAGEN -->
+    <section id="tFragen" class="hide">
+      <div class="seg" id="fSeg"><button class="a" data-f="poll">📊 Umfrage</button><button data-f="quiz">❓ Quiz</button><button data-f="est">🎯 Schätzen</button></div>
+      <div class="card" id="pollLive" class="hide"></div>
+      <div class="card" id="fPoll">
+        <div class="lbl">FRAGE</div><input class="inp" id="poQ" maxlength="140" placeholder="z. B. Wen ruft Malik als Nächstes an?">
+        <div class="lbl">ANTWORTEN</div><div id="poOpts"></div><button class="add" id="poAdd" onclick="pollOpt('')">+ Antwort hinzufügen (max. 5)</button>
+        <div class="lbl">DAUER</div><div class="chips" id="poDur"><button class="chip" data-v="30">30 s</button><button class="chip sel" data-v="60">60 s</button><button class="chip" data-v="120">2 Min</button><button class="chip" data-v="300">5 Min</button></div>
+        <div class="lbl" style="margin-top:10px">COINS FÜRS MITMACHEN</div><div class="chips" id="poRew"><button class="chip" data-v="0">0</button><button class="chip sel" data-v="10">10</button><button class="chip" data-v="25">25</button><button class="chip" data-v="50">50</button></div>
+        <div class="two" style="margin-top:12px"><button class="go" onclick="pollSend(true)">▶ Jetzt starten</button><button class="save" onclick="pollSend(false)">💾 Speichern</button></div>
+      </div>
+      <div class="card hide" id="fQuiz">
+        <div class="lbl">QUIZFRAGE</div><input class="inp" id="quQ" maxlength="160" placeholder="z. B. Wie heißt Säms Burgerladen?">
+        <div class="lbl">ANTWORTEN · RICHTIGE ANTIPPEN</div><div id="quOpts"></div>
+        <div class="lbl">ZEIT</div><div class="chips" id="quDur"><button class="chip" data-v="20">20 s</button><button class="chip sel" data-v="30">30 s</button><button class="chip" data-v="45">45 s</button><button class="chip" data-v="60">60 s</button></div>
+        <div class="two" style="margin-top:12px"><button class="go" onclick="quizSend(true)">▶ Starten</button><button class="save" onclick="quizSend(false)">➕ Warteliste</button></div>
+        <div class="lock">🔒 Die richtige Antwort wird verschlüsselt gesendet</div>
+      </div>
+      <div class="card hide" id="fEst">
+        <div class="lbl">SCHÄTZFRAGE</div><input class="inp" id="esQ" maxlength="160" placeholder="z. B. Wie viele Strafzettel hat Malik heute?">
+        <div class="row"><input class="inp" id="esA" inputmode="decimal" placeholder="Richtige Zahl"><input class="inp" id="esU" maxlength="20" placeholder="Einheit (optional)"></div>
+        <div class="lbl">ZEIT</div><div class="chips" id="esDur"><button class="chip" data-v="30">30 s</button><button class="chip sel" data-v="45">45 s</button><button class="chip" data-v="60">60 s</button><button class="chip" data-v="120">2 Min</button></div>
+        <div class="two" style="margin-top:12px"><button class="go" onclick="estSend(true)">▶ Starten</button><button class="save" onclick="estSend(false)">💾 Speichern</button></div>
+        <div class="mini"><button onclick="hl('schaetzende')">✅ Jetzt auflösen</button></div>
+        <div class="lock">🔒 Die richtige Zahl wird verschlüsselt gesendet</div>
+      </div>
+      <div class="card"><div class="h">GESPEICHERT & WARTELISTE <small id="svCount"></small></div><div id="saved"></div><div class="note">Gespeicherte Fragen liegen auf diesem Handy. Quizfragen landen zusätzlich im Stream-Tool unter „Inhalte“.</div></div>
+    </section>
+
+    <!-- SOUNDS -->
+    <section id="tSounds" class="hide">
+      <div class="card"><div class="h">SOUNDS</div>
+        <div class="tg">🔊 Sound-Shop<button class="sw" id="swSnd" onclick="hl('sounds '+(this.classList.contains('on')?'aus':'an'))"></button></div>
+        <div class="tg">😱 Schreck-Sounds<button class="sw" id="swScare" onclick="hl('schreck '+(this.classList.contains('on')?'aus':'an'))"></button></div>
+        <div class="tg">🔇 Laufenden Sound<button class="sbtn" onclick="hl('soundstop')">STOPP</button></div></div>
+      <div class="card"><div class="h">EFFEKTE</div><div class="mini"><button onclick="hl('donuts')">🍩 Donut-Regen</button><button onclick="hl('razzia')">🚨 Razzia</button></div></div>
+    </section>
+
+    <!-- COINS -->
+    <section id="tCoins" class="hide">
+      <div class="card"><div class="h">COINS GEBEN / ABZIEHEN</div>
+        <input class="inp" id="coN" autocapitalize="off" autocomplete="off" placeholder="Twitch-Name">
+        <div class="row"><input class="inp" id="coA" inputmode="numeric" placeholder="Betrag"><input class="inp" id="coW" maxlength="80" placeholder="Grund (Pflicht)"></div>
+        <div class="pm"><button class="plus" onclick="coins(1)">+ Geben</button><button class="minus" onclick="coins(-1)">− Abziehen</button></div>
+        <div class="note">Höchstens 10.000 pro Buchung. Jede Buchung steht mit deinem Namen im Protokoll des Stream-Tools.</div></div>
+      <div class="card"><div class="h">TOP 5 <button class="rf" onclick="askStatus(true)">↻</button></div><div class="top5" id="top5"><div>Noch kein Status</div></div></div>
+      <div class="card"><div class="h">BOT-ANTWORTEN</div><div id="feed"><div class="bot">Noch nichts</div></div></div>
+      <div style="text-align:center"><button class="out" onclick="logout()">Abmelden</button></div>
+    </section>
+  </div>
+</div>
+<nav class="tabs hide" id="tabs"><button class="a" data-t="tLive"><span>🎮</span>Live</button><button data-t="tFragen"><span>❓</span>Fragen</button><button data-t="tSounds"><span>🔊</span>Sounds</button><button data-t="tCoins"><span>🍯</span>Coins</button></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== Einstellungen ===== */
+const QS = new URLSearchParams(location.search);
+const CLIENT_ID = QS.get('id') || '3nhri0x32y54627hf893eqd481p9go';
+const CHAN = (QS.get('c') || 'narkose').toLowerCase();
+const EDITION = QS.get('e') === 'lspd' ? 'lspd' : 'crew';
+const MODKEY = 'HoneyLake-Mod-26';
+const REDIRECT = location.origin + location.pathname;
+const $ = id => document.getElementById(id);
+const LS = { get(k, d){ try { const v = localStorage.getItem('hlmod_' + k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } }, set(k, v){ try { localStorage.setItem('hlmod_' + k, JSON.stringify(v)); } catch(e){} } };
+let TOKEN = '', ME = null, ws = null, isMod = false, joined = false, sendQ = [], lastSend = 0, pzMin = 5, ST = { pause: false };
+$('chanName').textContent = CHAN;
+
+function toast(t, err){ const e = $('toast'); e.textContent = t; e.className = 'toast show' + (err ? ' err' : ''); clearTimeout(e._t); e._t = setTimeout(() => e.className = 'toast', 2200); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c])); }
+
+/* ===== Anmeldung (Twitch, nur Chat-Rechte) ===== */
+function login(){ const st = Math.random().toString(36).slice(2); LS.set('st', st);
+  location.href = 'https://id.twitch.tv/oauth2/authorize?response_type=token&force_verify=true&client_id=' + encodeURIComponent(CLIENT_ID) + '&redirect_uri=' + encodeURIComponent(REDIRECT) + '&scope=' + encodeURIComponent('chat:read chat:edit') + '&state=' + st; }
+function logout(){ LS.set('tok', ''); try { ws && ws.close(); } catch(e){} location.replace(REDIRECT + location.search); }
+async function boot(){
+  if (location.hash.includes('access_token=')) { const h = new URLSearchParams(location.hash.slice(1)); if (h.get('state') === LS.get('st')) LS.set('tok', h.get('access_token')); history.replaceState(null, '', REDIRECT + location.search); }
+  else if (location.hash.includes('error=')) { history.replaceState(null, '', REDIRECT + location.search); toast('Anmeldung abgebrochen', true); }
+  TOKEN = LS.get('tok', '');
+  if (!TOKEN) return show(false);
+  try { const r = await fetch('https://id.twitch.tv/oauth2/validate', { headers: { Authorization: 'OAuth ' + TOKEN } }); if (!r.ok) throw 0; ME = await r.json(); }
+  catch(e){ LS.set('tok', ''); toast('Anmeldung abgelaufen – bitte neu anmelden', true); return show(false); }
+  show(true); $('who').textContent = ME.login + (ME.login === CHAN ? ' · Streamer' : ' · prüfe Mod …'); connect(); }
+function show(app){ $('vLogin').classList.toggle('hide', app); $('vApp').classList.toggle('hide', !app); $('tabs').classList.toggle('hide', !app); }
+
+/* ===== Twitch-Chat ===== */
+function connect(){ try { ws && ws.close(); } catch(e){} joined = false; setConn();
+  ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
+  ws.onopen = () => { ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands'); ws.send('PASS oauth:' + TOKEN); ws.send('NICK ' + ME.login); ws.send('JOIN #' + CHAN); };
+  ws.onmessage = e => e.data.split('\r\n').forEach(l => l && line(l));
+  ws.onclose = () => { joined = false; setConn(); setTimeout(connect, 3000); }; }
+function setConn(){ const c = $('conn'); c.className = 'pill' + (joined ? ' live' : ''); c.textContent = joined ? '● VERBUNDEN' : '● VERBINDE …'; }
+function line(l){
+  if (l.startsWith('PING')) return ws.send('PONG :tmi.twitch.tv');
+  let tags = {}; if (l[0] === '@') { const i = l.indexOf(' '); l.slice(1, i).split(';').forEach(kv => { const j = kv.indexOf('='); tags[kv.slice(0, j)] = kv.slice(j + 1).replace(/\\s/g, ' '); }); l = l.slice(i + 1); }
+  if (/ NOTICE \* :Login (authentication failed|unsuccessful)/i.test(l)) { LS.set('tok', ''); toast('Twitch hat die Anmeldung abgelehnt', true); return setTimeout(() => location.reload(), 1500); }
+  if (/ USERSTATE #/.test(l)) { const m = tags.mod === '1' || /(^|,)(broadcaster|moderator)\//.test(tags.badges || ''); if (!joined) { joined = true; setConn(); setTimeout(() => askStatus(true), 600); } setMod(m); return; }
+  const m = l.match(/^:(\w+)!\S+ PRIVMSG #\w+ :(.*)$/); if (m) chatMsg(m[1], tags['display-name'] || m[1], m[2], tags); }
+function setMod(m){ isMod = m || ME.login === CHAN; $('who').textContent = ME.login + (ME.login === CHAN ? ' · Streamer' : isMod ? ' · Mod' : ' · kein Mod');
+  const w = $('notMod'); w.classList.toggle('hide', isMod); w.textContent = `Du bist in #${CHAN} kein Mod. Deine Knöpfe werden vom Stream-Tool ignoriert. Bitte den Streamer, dich zum Mod zu machen (/mod ${ME.login}).`; }
+function raw(text){ sendQ.push(text); pump(); }
+function pump(){ if (pump.t) return; const step = () => { pump.t = null; if (!sendQ.length) return; if (!joined) { pump.t = setTimeout(step, 700); return; }
+    const w = 1300 - (Date.now() - lastSend); if (w > 0) { pump.t = setTimeout(step, w); return; } lastSend = Date.now(); ws.send('PRIVMSG #' + CHAN + ' :' + sendQ.shift()); if (sendQ.length) pump.t = setTimeout(step, 1300); }; step(); }
+function hl(cmd){ if (!joined) return toast('Noch nicht verbunden', true); raw('!hl ' + cmd); toast('✓ gesendet'); askStatus(); }
+function encode(obj){ const k = new TextEncoder().encode(MODKEY), b = new TextEncoder().encode(JSON.stringify(obj)); let s = ''; b.forEach((x, i) => s += String.fromCharCode(x ^ k[i % k.length])); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function hlx(obj){ if (!joined) return toast('Noch nicht verbunden', true); const c = encode(obj); if (c.length > 470) return toast('Zu viel Text – bitte kürzen', true); raw('!hl x ' + c); toast('✓ gesendet'); askStatus(); }
+let stT = null, stLast = 0;
+function askStatus(now){ clearTimeout(stT); stT = setTimeout(() => { if (Date.now() - stLast < 3500 && !now) return; stLast = Date.now(); raw('!hl status'); }, now ? 0 : 2500); }
+
+/* ===== Bot-Antworten lesen ===== */
+const FEED = [];
+function chatMsg(login, name, text, tags){
+  if (login === CHAN) { // Antworten des Bots
+    if (text.startsWith('📟 HL-Status')) return parseStatus(text);
+    if (/^📊 UMFRAGE: /.test(text)) pollBegin(text);
+    if (/^📊 (ERGEBNIS|Umfrage beendet)/.test(text)) pollFinish(text);
+    if (/^(🍯|📊|❓|🎯|💾|⏸|▶|@)/.test(text)) { FEED.unshift(text); FEED.length = Math.min(FEED.length, 6); $('feed').innerHTML = FEED.map(t => `<div class="bot">🤖 <b>Bot:</b> ${esc(t)}</div>`).join(''); }
+    return; }
+  if (POLL && POLL.open) { const v = text.trim().match(/^!([1-5])$/); if (v && +v[1] <= POLL.opts.length) { POLL.v[login] = +v[1] - 1; renderPoll(); } } }
+function parseStatus(t){ const g = k => { const m = t.match(new RegExp(k + ': ([^·]+)')); return m ? m[1].trim() : ''; };
+  const game = g('Spiel'), pz = g('Pause'), snd = g('Sounds'), sc = g('Schreck'), top = g('Top');
+  ST.pause = pz.startsWith('an'); $('stGame').textContent = game && game !== 'keins' ? '🎮 ' + game + ' läuft' : 'Kein Spiel aktiv';
+  $('stInfo').textContent = 'Pause: ' + pz + ' · Sounds: ' + snd + ' · Stand ' + new Date().toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit' });
+  const b = $('pzBtn'); b.classList.toggle('on', ST.pause); b.textContent = ST.pause ? '▶️ PAUSE BEENDEN' + (pz.length > 3 ? ' (' + pz.slice(3) + ')' : '') : '⏸️ PAUSE-BILDSCHIRM';
+  $('pzChips').classList.toggle('hide', ST.pause); $('pzMore').classList.toggle('hide', !ST.pause);
+  $('swSnd').classList.toggle('on', snd === 'an'); $('swScare').classList.toggle('on', sc === 'an');
+  document.querySelectorAll('#games .g').forEach(x => x.classList.toggle('run', x.dataset.n === game));
+  $('top5').innerHTML = top && top !== '–' ? top.split(', ').map((r, i) => { const p = r.lastIndexOf(' '); return `<div><b>${i + 1}</b>${esc(r.slice(0, p))}<i>${Number(r.slice(p + 1)).toLocaleString('de-DE')}</i></div>`; }).join('') : '<div>Noch keine Coins</div>'; }
+
+/* ===== Live: Pause & Spiele ===== */
+document.querySelectorAll('#pzChips .chip').forEach(c => c.onclick = () => { document.querySelectorAll('#pzChips .chip').forEach(x => x.classList.remove('sel')); c.classList.add('sel'); pzMin = +c.dataset.m; });
+function pauseToggle(){ if (ST.pause) { hl('pause aus'); ST.pause = false; } else { hl('pause ' + pzMin); ST.pause = true; } }
+const GAMES = EDITION === 'crew'
+  ? [['🎣','Angeln','angeln','Angeln am Honey Lake'],['🍔','Burger','burger',"Horny's Burger-Station"],['🌱','Plantage','plantage','Die Plantage'],['🔥','Kessel','kessel','Mondschein-Kessel'],['❓','Quiz','quiz','Quiz'],['🔎','Täter','täter','Wer ist der Täter?'],['🎁','Gewinnspiel','gewinnspiel','Gewinnspiel'],['🍩','Donuts','donuts','']]
+  : [['🎣','Angeln','angeln','Angeln am Honey Lake'],['🍔','Burger','burger',"Horny's Burger-Station"],['🚓','Jagd','jagd','Verfolgungsjagd'],['🗺️','Tatort','tatort','Tatort-Suche'],['❓','Quiz','quiz','Quiz'],['🔎','Täter','täter','Wer ist der Täter?'],['🎁','Gewinnspiel','gewinnspiel','Gewinnspiel'],['🍩','Donuts','donuts','']];
+$('games').innerHTML = GAMES.map(g => `<button class="g" data-n="${esc(g[3])}" onclick="hl('${g[2]}')"><span>${g[0]}</span>${g[1]}</button>`).join('');
+function confirmTap(b){ if (b._arm) { b._arm = 0; b.textContent = '⛔ ALLES STOPPEN'; return true; } b._arm = 1; b.textContent = 'Nochmal tippen zum Stoppen'; setTimeout(() => { b._arm = 0; b.textContent = '⛔ ALLES STOPPEN'; }, 2500); return false; }
+
+/* ===== Fragen ===== */
+function chipsVal(id){ const s = document.querySelector('#' + id + ' .sel'); return s ? +s.dataset.v : 0; }
+document.querySelectorAll('.chips').forEach(g => { if (g.id === 'pzChips') return; g.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { g.querySelectorAll('.chip').forEach(x => x.classList.remove('sel')); c.classList.add('sel'); })); });
+document.querySelectorAll('#fSeg button').forEach(b => b.onclick = () => { document.querySelectorAll('#fSeg button').forEach(x => x.classList.toggle('a', x === b)); const f = b.dataset.f; $('fPoll').classList.toggle('hide', f !== 'poll'); $('fQuiz').classList.toggle('hide', f !== 'quiz'); $('fEst').classList.toggle('hide', f !== 'est'); });
+function pollOpt(v){ const n = $('poOpts').children.length; if (n >= 5) return; const d = document.createElement('div'); d.className = 'opt'; d.innerHTML = `<div class="n">${n + 1}</div><input class="inp" maxlength="60" placeholder="Antwort ${n + 1}">`; d.querySelector('input').value = v || ''; $('poOpts').appendChild(d); $('poAdd').classList.toggle('hide', n + 1 >= 5); }
+pollOpt(''); pollOpt('');
+let quC = -1;
+$('quOpts').innerHTML = ['A','B','C','D'].map((k, i) => `<div class="opt"><div class="n">${k}</div><input class="inp" maxlength="70" placeholder="Antwort ${k}"><button class="ok" data-i="${i}"></button></div>`).join('');
+$('quOpts').querySelectorAll('.ok').forEach(b => b.onclick = () => { quC = +b.dataset.i; $('quOpts').querySelectorAll('.ok').forEach(x => x.classList.toggle('y', x === b)); });
+function pollData(){ const q = $('poQ').value.trim(), o = [...$('poOpts').querySelectorAll('input')].map(x => x.value.trim()).filter(Boolean); if (!q || o.length < 2) { toast('Frage und mindestens 2 Antworten eintragen', true); return null; } return { k:'poll', q, o, d: chipsVal('poDur'), r: chipsVal('poRew') }; }
+function quizData(){ const q = $('quQ').value.trim(), o = [...$('quOpts').querySelectorAll('input')].map(x => x.value.trim()); if (!q || o.some(x => !x)) { toast('Frage und alle 4 Antworten eintragen', true); return null; } if (quC < 0) { toast('Richtige Antwort antippen', true); return null; } return { k:'quiz', q, o, c: quC, d: chipsVal('quDur') }; }
+function estData(){ const q = $('esQ').value.trim(), a = $('esA').value.trim().replace(',', '.'); if (!q || !isFinite(parseFloat(a))) { toast('Frage und richtige Zahl eintragen', true); return null; } return { k:'est', q, a: parseFloat(a), u: $('esU').value.trim(), d: chipsVal('esDur') }; }
+function clearForm(k){ if (k === 'poll') { $('poQ').value = ''; $('poOpts').innerHTML = ''; pollOpt(''); pollOpt(''); } if (k === 'quiz') { $('quQ').value = ''; $('quOpts').querySelectorAll('input').forEach(x => x.value = ''); quC = -1; $('quOpts').querySelectorAll('.ok').forEach(x => x.classList.remove('y')); } if (k === 'est') { $('esQ').value = ''; $('esA').value = ''; $('esU').value = ''; } }
+function pollSend(go){ const d = pollData(); if (!d) return; if (go) hlx(d); else saveQ(d); clearForm('poll'); }
+function quizSend(go){ const d = quizData(); if (!d) return; d.save = true; if (go) hlx(d); else { hlx(Object.assign({}, d, { start:false })); saveQ(d); } clearForm('quiz'); }
+function estSend(go){ const d = estData(); if (!d) return; if (go) hlx(d); else saveQ(d); clearForm('est'); }
+function saveQ(d){ const L = LS.get('saved', []); L.unshift(Object.assign({ id: Date.now() }, d)); LS.set('saved', L.slice(0, 40)); renderSaved(); toast('💾 gespeichert'); }
+function renderSaved(){ const L = LS.get('saved', []); $('svCount').textContent = L.length ? L.length + (L.length === 1 ? ' Frage' : ' Fragen') : '';
+  const ic = { poll:'📊', quiz:'❓', est:'🎯' }, sub = d => d.k === 'poll' ? d.o.join(' · ') : d.k === 'quiz' ? 'Quiz · 4 Antworten' : 'Schätzfrage';
+  $('saved').innerHTML = L.length ? L.map(d => `<div class="q"><div>${ic[d.k]} ${esc(d.q)}<small>${esc(sub(d))}</small></div><button class="pl" onclick="playQ(${d.id})">▶</button><button class="del" onclick="delQ(${d.id})">✕</button></div>`).join('') : '<div class="note">Noch nichts gespeichert.</div>'; }
+function playQ(id){ const d = LS.get('saved', []).find(x => x.id === id); if (!d) return; const o = Object.assign({}, d); delete o.id; if (o.k === 'quiz') o.save = false; hlx(o); }
+function delQ(id){ LS.set('saved', LS.get('saved', []).filter(x => x.id !== id)); renderSaved(); }
+renderSaved();
+/* Live-Umfrage (aus dem Chat mitgezählt) */
+let POLL = null, pollTick = null;
+function pollBegin(t){ const m = t.match(/^📊 UMFRAGE: (.*) – (.*) \((\d+) Sek\./); if (!m) return; const opts = m[2].split(' · ').map(x => x.replace(/^!\d+\s*/, ''));
+  POLL = { q: m[1], opts, v: {}, ends: Date.now() + (+m[3]) * 1000, open: true }; clearInterval(pollTick); pollTick = setInterval(renderPoll, 1000); renderPoll(); }
+function pollFinish(t){ if (!POLL) return; POLL.open = false; POLL.result = t.replace(/^📊 /, ''); clearInterval(pollTick); renderPoll(); }
+function renderPoll(){ const el = $('pollLive'); if (!POLL) { el.classList.add('hide'); return; } el.classList.remove('hide');
+  const c = POLL.opts.map(() => 0); Object.values(POLL.v).forEach(i => c[i]++); const tot = c.reduce((a, b) => a + b, 0) || 1, left = Math.max(0, Math.ceil((POLL.ends - Date.now()) / 1000));
+  el.innerHTML = `<div class="h">${POLL.open ? 'LÄUFT GERADE' : 'BEENDET'} <small>${POLL.open ? 'noch ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') : ''}</small></div><div style="font-weight:900;font-size:15px;margin-bottom:10px">${esc(POLL.q)}</div>`
+    + POLL.opts.map((o, i) => `<div class="bar"><div class="t">${i + 1} · ${esc(o)}<i>${Math.round(c[i] / tot * 100)} %</i></div><div class="b"><div style="width:${c[i] / tot * 100}%"></div></div></div>`).join('')
+    + (POLL.open ? `<div class="two" style="margin-top:8px"><button class="save" onclick="hl('umfrageende')">⏹ Jetzt beenden</button><button class="go" onclick="POLL.ends+=30000;hlx({k:'pollext',s:30})">➕ 30 s</button></div><div class="note">Zahlen hier sind mitgezählt – das Overlay zeigt die offiziellen.</div>` : `<div class="note">${esc(POLL.result || '')}</div><button class="add" onclick="POLL=null;renderPoll()">Ausblenden</button>`); }
+renderPoll();
+
+/* ===== Coins ===== */
+function coins(sign){ const n = $('coN').value.trim().replace(/^@/, ''), a = parseInt($('coA').value.replace(/\D/g, ''), 10), w = $('coW').value.trim();
+  if (!n || !(a > 0) || !w) return toast('Name, Betrag und Grund eintragen', true); if (a > 10000) return toast('Höchstens 10.000 pro Buchung', true);
+  hlx({ k:'coins', n, d: sign * a, why: w }); $('coA').value = ''; $('coW').value = ''; }
+
+/* ===== Tabs ===== */
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('a', x === b)); ['tLive','tFragen','tSounds','tCoins'].forEach(t => $(t).classList.toggle('hide', t !== b.dataset.t)); window.scrollTo(0, 0); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && joined) askStatus(true); });
+boot();
+</script>
+</body></html>
