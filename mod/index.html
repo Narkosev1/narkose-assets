@@ -83,6 +83,9 @@ button:active{transform:scale(.97)}
       <div class="card"><button class="big" id="pzBtn" onclick="pauseToggle()">⏸️ PAUSE-BILDSCHIRM</button>
         <div class="chips" id="pzChips"><button class="chip" data-m="0">ohne</button><button class="chip" data-m="3">3</button><button class="chip sel" data-m="5">5 Min</button><button class="chip" data-m="10">10</button><button class="chip" data-m="15">15</button></div>
         <div class="mini hide" id="pzMore"><button onclick="hl('pause +2')">＋2 Minuten</button><button onclick="hl('pause +5')">＋5 Minuten</button></div></div>
+      <div class="card"><div class="h">CHAT MITMACHEN</div><div class="grid">
+        <button class="g" onclick="goF('poll')"><span>📊</span>Umfrage</button><button class="g" onclick="goF('est')"><span>🎯</span>Schätzspiel</button>
+        <button class="g" onclick="goF('quiz')"><span>✍️</span>Eigene Quizfrage</button><button class="g" onclick="hl('discord')" style="background:#5865F2"><span>💬</span>Discord posten</button></div></div>
       <div class="card"><div class="h">SPIELE</div><div class="grid" id="games"></div>
         <div class="mini"><button onclick="hl('auflösen')">✅ Auflösen</button><button onclick="hl('anheizen')">🔥 Kessel anheizen</button><button onclick="hl('hinweis')">🔎 Hinweis</button><button onclick="hl('ziehen')">🎁 Gewinner ziehen</button><button onclick="hl('discord')" style="background:#5865F2">💬 Discord posten</button><button onclick="hl('top')">🏆 Bestenliste</button><button onclick="hl('gewinnerweg')">🙈 Gewinner weg</button></div>
         <button class="stop" onclick="if(confirmTap(this))hl('stop')">⛔ ALLES STOPPEN</button></div>
@@ -139,7 +142,7 @@ button:active{transform:scale(.97)}
     </section>
   </div>
 </div>
-<nav class="tabs hide" id="tabs"><button class="a" data-t="tLive"><span>🎮</span>Live</button><button data-t="tFragen"><span>❓</span>Fragen</button><button data-t="tSounds"><span>🔊</span>Sounds</button><button data-t="tCoins"><span>🍯</span>Coins</button></nav>
+<nav class="tabs hide" id="tabs"><button class="a" data-t="tLive"><span>🎮</span>Live</button><button data-t="tFragen"><span>📊</span>Umfrage</button><button data-t="tSounds"><span>🔊</span>Sounds</button><button data-t="tCoins"><span>🍯</span>Coins</button></nav>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -226,6 +229,7 @@ $('games').innerHTML = GAMES.map(g => `<button class="g" data-n="${esc(g[3])}" o
 function confirmTap(b){ if (b._arm) { b._arm = 0; b.textContent = '⛔ ALLES STOPPEN'; return true; } b._arm = 1; b.textContent = 'Nochmal tippen zum Stoppen'; setTimeout(() => { b._arm = 0; b.textContent = '⛔ ALLES STOPPEN'; }, 2500); return false; }
 
 /* ===== Fragen ===== */
+function goF(f){ document.querySelector('#tabs button[data-t=tFragen]').click(); const b = document.querySelector('#fSeg button[data-f=' + f + ']'); if (b) b.click(); }
 function chipsVal(id){ const s = document.querySelector('#' + id + ' .sel'); return s ? +s.dataset.v : 0; }
 document.querySelectorAll('.chips').forEach(g => { if (g.id === 'pzChips') return; g.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { g.querySelectorAll('.chip').forEach(x => x.classList.remove('sel')); c.classList.add('sel'); })); });
 document.querySelectorAll('#fSeg button').forEach(b => b.onclick = () => { document.querySelectorAll('#fSeg button').forEach(x => x.classList.toggle('a', x === b)); const f = b.dataset.f; $('fPoll').classList.toggle('hide', f !== 'poll'); $('fQuiz').classList.toggle('hide', f !== 'quiz'); $('fEst').classList.toggle('hide', f !== 'est'); });
