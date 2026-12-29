@@ -281,12 +281,14 @@ function buildSpecial(kind){const img=firstImg(),r=S.rp,v=k=>(r[k]||'').trim(),n
     place(addText({name:'Nummer',text:'ID  HL-'+String(Math.floor(Math.random()*90000)+10000),font:'Orbitron',size:26,color:'#9fb6e6',shadow:0}),380,570)}
   S.sel=null;commit();fit();ui()}
 const downloadsP=window.claude?.use?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
-async function doExport(){const d=S.doc,e=S.exp;let m=e.scale==='4k'?3840/Math.max(d.w,d.h):+e.scale;m=Math.min(m,8192/Math.max(d.w,d.h));
+function photoOverlay(blob){$('#pho')?.remove();const u=URL.createObjectURL(blob),d=document.createElement('div');d.id='pho';d.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(10,6,18,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px';d.innerHTML='<p style="margin:0;text-align:center;font-weight:800">Bild gedrückt halten und „Zu Fotos hinzufügen“ wählen</p><img src="'+u+'" alt="Dein Bild" style="max-width:100%;max-height:68vh;border-radius:10px;-webkit-touch-callout:default"><button class="b" id="phoX">Schließen</button>';document.body.appendChild(d);$('#phoX').onclick=()=>{d.remove();URL.revokeObjectURL(u)}}
+async function doExport(share){const d=S.doc,e=S.exp;let m=e.scale==='4k'?3840/Math.max(d.w,d.h):+e.scale;m=Math.min(m,8192/Math.max(d.w,d.h));
   const c=document.createElement('canvas');c.width=Math.round(d.w*m);c.height=Math.round(d.h*m);const x=c.getContext('2d');const sel=S.sel;S.sel=null;
   if(e.type==='jpg'){x.fillStyle=d.bg||'#000';x.fillRect(0,0,c.width,c.height)}
   draw(x,m,{full:true,noBg:e.type!=='jpg'&&e.transp});if(e.type==='jpg'&&!d.bg){/* schon gefüllt */}
   S.sel=sel;const mime={png:'image/png',jpg:'image/jpeg',webp:'image/webp'}[e.type];const blob=await new Promise(r=>c.toBlob(r,mime,.93));if(!blob)return toast('Export fehlgeschlagen.');
   const fn=(e.name||'honeylake-bild').replace(/[^\w\- äöüÄÖÜß]/g,'').trim()+(m>1.01?'-hochskaliert':'')+'.'+e.type;
+  if(share){try{const f=new File([blob],fn,{type:mime});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(err){if(err&&err.name==='AbortError')return}return photoOverlay(blob)}
   try{const dl=await Promise.race([downloadsP,new Promise(r=>setTimeout(()=>r(null),1500))]);if(dl){await dl.save({filename:fn,data:blob})}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
     toast(`Gespeichert: ${c.width} × ${c.height} px`+(m>1.01?' (hochskaliert)':''))}catch(err){toast(err&&err.code==='declined'?'Speichern abgebrochen.':'Speichern ist hier nicht möglich.')}}
 
@@ -351,7 +353,7 @@ const P={
   <div class="chips">${['png','jpg','webp'].map(t=>`<button class="b${e.type===t?' on':''}" data-et="${t}">${t.toUpperCase()}</button>`).join('')}</div>
   <div class="chips">${[[1,`Original ${d.w}×${d.h}`],[2,'2× hochskaliert'],['4k',k4>1.01?'4K hochskaliert':'4K']].map(s=>`<button class="b${String(e.scale)===String(s[0])?' on':''}" data-es="${s[0]}">${s[1]}</button>`).join('')}</div>
   <div class="row"><button class="b${e.transp?' on':''}" data-a="transp">Transparenter Hintergrund (PNG, WebP)</button></div>
-  <button class="b gold wide" data-a="export">Bild speichern</button><p class="note">Kein Wasserzeichen. Hochskalierte Bilder werden im Dateinamen gekennzeichnet.</p>`}};
+  <button class="b gold wide" data-a="export">Als Datei speichern</button><button class="b pri" data-a="exportShare">In Fotos sichern / Teilen</button><p class="note">Kein Wasserzeichen. Hochskalierte Bilder werden im Dateinamen gekennzeichnet.</p>`}};
 
 /* ---------- KI-Sticker und KI-Schriftzüge ---------- */
 const STKP=t=>'Sticker-Motiv: '+t+'. Ein einzelnes Motiv, freigestellt, kräftige Farben, dicke weiße Kontur im Sticker-Stil, GTA-Roleplay-Look. Keine Schrift, kein Hintergrund, transparenter Hintergrund.';
@@ -439,7 +441,7 @@ const ACT={runTpl(){runTpl()},runStk(){runCut('sticker')},runLet(){runCut('logo'
  badge(){const u=S.doc.h/1080,l=addText({name:'HoneyLake',text:'HoneyLake',font:'Pacifico',size:64*u,color:'#ffc23d',glow:18*u,glowColor:'#ff3fa4',shadow:6*u});place(l,40*u,30*u);S.sel=l.id;commit();ui()},
  bar(){const d=S.doc,l=addShape({name:'Farbbalken',x:d.w/2,y:d.h-70,w:d.w,h:140,fill:'#ff3fa4',op:.85});S.sel=l.id;commit();ui()},
  pjSave(){S.pname=$('#pjn').value.trim()||'Mein Projekt';pjSave(S.pname)},neu(){S.doc={w:1920,h:1080,bg:'#0f0a17',layers:[]};S.pid=null;S.pname='';S.sel=null;commit();S.tab='bild';fit();ui()},
- transp(){S.exp.transp=!S.exp.transp;if(S.exp.transp&&S.exp.type==='jpg')S.exp.type='png';ui()},export(){S.exp.name=$('#en').value;doExport()}};
+ transp(){S.exp.transp=!S.exp.transp;if(S.exp.transp&&S.exp.type==='jpg')S.exp.type='png';ui()},export(){S.exp.name=$('#en').value;doExport()},exportShare(){S.exp.name=$('#en').value;doExport(true)}};
 function frame(col){const d=S.doc,m=Math.min(d.w,d.h)*.04,l=addShape({name:'Neon-Rahmen',x:d.w/2,y:d.h/2,w:d.w-2*m,h:d.h-2*m,fill:'',stroke:col,sw:Math.max(4,d.h/160),glow:d.h/30,radius:d.h/40,lock:1});S.sel=l.id;commit();ui()}
 $('#side').addEventListener('click',e=>{const b=e.target.closest('button,[data-sel]');if(!b)return;const D=b.dataset,l=L();
   if(D.tab){S.tab=D.tab;if(S.crop&&D.tab!=='bild')S.crop=null;return ui()}
