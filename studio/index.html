@@ -398,7 +398,7 @@ function kiLetUI(){const h='<h3>Schriftzug mit KI erstellen</h3>',g=kiGate(h,'Di
 /* ---------- Bereiche: Start, Studio, Streamer, Admin ---------- */
 const LOCAL=/^(127\.0\.0\.1|localhost)$/.test(location.hostname);
 S.view=LOCAL&&!/[?&]view=/.test(location.search)?'studio':((location.search.match(/[?&]view=(\w+)/)||[])[1]||'start');
-const STREAMERS0=[{name:'Narkose',twitch:'narkose',tiktok:'nark0se',code:'Narkose',img:'narkose'},{name:'Jessy',twitch:'21p_jessy',code:'21p_jessy',img:'jessy'},{name:'Mana',twitch:'mana2601',code:'Mana2601',img:'mana'},{name:'Jan Stone',code:'Stone',img:'stone'},{name:'FEAR',twitch:'fearofcarnge',code:'FEAR',img:'fear'},{name:'NYXX',twitch:'fabiennenyxx',code:'NYXX',img:'nyxx'}];const SIMG={narkose:'narkose','21p_jessy':'jessy',mana2601:'mana',fearofcarnge:'fear',fabiennenyxx:'nyxx'};
+const STREAMERS0=[{name:'Narkose',twitch:'narkose',tiktok:'nark0se',code:'Narkose',img:'narkose'},{name:'Jessy',twitch:'21p_jessy',code:'21p_jessy',img:'jessy'},{name:'Mana',twitch:'mana2601',code:'Mana2601',img:'mana'},{name:'Jan Stone',twitch:'auswahlklient35',code:'Stone',img:'stone'},{name:'FEAR',twitch:'fearofcarnge',code:'FEAR',img:'fear'},{name:'NYXX',twitch:'fabiennenyxx',code:'NYXX',img:'nyxx'}];const SIMG={narkose:'narkose','21p_jessy':'jessy',mana2601:'mana',fearofcarnge:'fear',fabiennenyxx:'nyxx'};
 const ST={list:STREAMERS0,live:{},av:{},t:0,pub:null};const AD={data:null,busy:false,err:''};
 const isAdmin=()=>!!U.me?.profile?.is_admin;
 function vnav(){const v=[['start','Start'],['studio','Studio'],['galerie','Galerie'],['streamer','Streamer']];if(isAdmin())v.push(['admin','Admin']);$('#vnav').innerHTML=v.map(x=>`<button class="${S.view===x[0]?'on':''}" data-view="${x[0]}">${x[1]}</button>`).join('')}
