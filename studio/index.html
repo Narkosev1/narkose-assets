@@ -382,7 +382,7 @@ const P={
   <div class="chips">${['png','jpg','webp'].map(t=>`<button class="b${e.type===t?' on':''}" data-et="${t}">${t.toUpperCase()}</button>`).join('')}</div>
   <div class="chips">${[[1,`Original ${d.w}×${d.h}`],[2,'2× hochskaliert'],['4k',k4>1.01?'4K hochskaliert':'4K']].map(s=>`<button class="b${String(e.scale)===String(s[0])?' on':''}" data-es="${s[0]}">${s[1]}</button>`).join('')}</div>
   <div class="row"><button class="b${e.transp?' on':''}" data-a="transp">Transparenter Hintergrund (PNG, WebP)</button></div>
-  <button class="b gold wide" data-a="export">Als Datei speichern</button><button class="b pri" data-a="exportShare">In Fotos sichern / Teilen</button>${linkUI()}${galUI()}<p class="note">Kein Wasserzeichen. Hochskalierte Bilder werden im Dateinamen gekennzeichnet.</p>`}};
+  <button class="b gold wide" data-a="export">Als Datei speichern</button><button class="b pri wide" data-a="exportShare" style="margin-top:10px">In Fotos sichern / Teilen</button>${linkUI()}${galUI()}<p class="note">Kein Wasserzeichen. Hochskalierte Bilder werden im Dateinamen gekennzeichnet.</p>`}};
 
 /* ---------- KI-Sticker und KI-Schriftzüge ---------- */
 const STKP=t=>'Sticker-Motiv: '+t+'. Ein einzelnes Motiv, freigestellt, kräftige Farben, dicke weiße Kontur im Sticker-Stil, GTA-Roleplay-Look. Keine Schrift, kein Hintergrund, transparenter Hintergrund.';
