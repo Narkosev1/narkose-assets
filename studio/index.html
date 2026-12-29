@@ -67,7 +67,7 @@ input[type=range]{width:100%;accent-color:var(--pink)}input[type=color]{width:42
 <div id="app">
   <div id="stage">
     <canvas id="cv"></canvas>
-    <div id="empty"><div><p style="font-weight:800;font-size:17px;margin:0 0 6px">Bild hochladen</p><p class="note">Zum Beispiel einen GTA-Screenshot. PNG, JPG oder WebP, bis 20 MB.</p><button class="b pri" id="bUp0">Bild auswählen</button><p style="margin:14px 0 0"><button class="b" id="bInfo0">Was kann das Studio?</button></p></div></div>
+    <div id="empty"><div><p style="font-weight:800;font-size:15px;margin:0 0 4px;color:var(--gold)">Das Fotostudio der HoneyLake-Community</p><p class="note" style="margin:0 0 14px">Bilder bearbeiten · Charakter-Karten · Sticker und Texte · KI-Bilder</p><p style="font-weight:800;font-size:17px;margin:0 0 6px">Bild hochladen</p><p class="note">Zum Beispiel einen GTA-Screenshot. PNG, JPG oder WebP, bis 20 MB.</p><button class="b pri" id="bUp0">Bild auswählen</button><p style="margin:14px 0 0"><button class="b" id="bInfo0">Was kann das Studio?</button></p></div></div>
   </div>
   <div id="side">
     <nav id="nav"></nav>
@@ -109,7 +109,7 @@ const QA=[['Bild verschönern','Verschönere dieses Bild: bessere Beleuchtung, s
 const STYLES=['Fotorealistisch','Cinematic','Cartoon','Anime','Fantasy','Neon / Cyberpunk','Logo, flach, klar','Ölgemälde'];
 async function runAI(){const a=S.ai,src=a.mode==='edit'?firstImg():null;a.prompt=$('#kp')?.value.trim()||'';if(a.prompt.length<3)return toast('Bitte beschreibe, was du haben möchtest.');if(a.mode==='edit'&&!src)return toast('Lade zuerst ein Bild hoch.');
   const body={prompt:a.prompt,size:a.size};if(src){const im=A[src.asset].img,m=Math.min(1,1536/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*m);c.height=Math.round(im.naturalHeight*m);c.getContext('2d').drawImage(im,0,0,c.width,c.height);body.images=[c.toDataURL('image/jpeg',.9)];const r=c.width/c.height;body.size=r>1.2?'1536x1024':r<.83?'1024x1536':'1024x1024'}
-  a.busy=true;ui();try{const j=await api('generate',body);U.me={...U.me,...j};kib();const id=await loadAsset(j.image),im=A[id].img,d=S.doc;
+  a.busy=true;ui();try{const j=await api('generate',body);const gi=j.image;delete j.image;U.me={...U.me,...j};kib();const id=await loadAsset(gi),im=A[id].img,d=S.doc;
     if(src){const i=d.layers.indexOf(src),sc=Math.max(src.w/im.naturalWidth,src.h/im.naturalHeight);const l={id:uid(),type:'image',name:'KI-Version',asset:id,x:src.x,y:src.y,w:im.naturalWidth*sc,h:im.naturalHeight*sc,rot:src.rot||0,op:1,adj:{},fx:src.fx,fy:src.fy};d.layers.splice(i+1,0,l);src.hidden=true;S.sel=l.id}
     else{if(!d.layers.length){d.w=im.naturalWidth;d.h=im.naturalHeight}const l=addImage(id);l.name='KI-Bild';a.mode='edit'}
     a.hist.unshift(a.prompt);a.hist.length=Math.min(a.hist.length,8);commit();fit();toast('KI-Bild fertig. Dein Original liegt ausgeblendet unter „Ebenen“.')}catch(e){toast(e.message);if(sb&&U.sess)refreshMe()}a.busy=false;ui()}
@@ -224,6 +224,25 @@ function buildRP(quiet){const d=S.doc,r=S.rp,st=r.st||(r.st={}),T={...RPT[r.tpl]
   if(v('desc')){const t=N(addText({name:'Beschreibung',text:wrap(v('desc'),'Montserrat',24*u,rw),font:'Montserrat',weight:500,size:24*u,color:'#e9dcff',shadow:6*u}));measure(t);ry-=t.h;place(t,d.w-m-rw,ry);ry-=14*u}
   if(v('motto')){const t=N(addText({name:'Motto',text:wrap('„'+v('motto')+'“','Playfair Display',34*u,rw),font:'Playfair Display',italic:1,size:34*u,color:T.a,shadow:8*u}));measure(t);ry-=t.h;place(t,d.w-m-rw,ry)}
   S.sel=null;if(quiet)return rq();commit();ui();toast('Charakter-Karte eingefügt. Tippe einen Text an, um ihn einzeln zu ändern.')}
+const TPLP=t=>'Hintergrund-Design für eine Karte oder einen Ausweis im GTA-Roleplay-Stil, Querformat. Thema: '+t+'. Nur Hintergrund, Rahmen und Dekoration an den Rändern. Kein Text, keine Buchstaben, keine Zahlen, keine Personen, keine Logos. Die Bildmitte bleibt ruhig und eher dunkel, damit ein Foto und Schrift darüber gut lesbar sind.';
+function toJpeg(im,max=1536){const m=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*m);c.height=Math.round(im.naturalHeight*m);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.88)}
+function kiTplUI(){const a=S.ai;let h='<h3>Vorlage mit KI erstellen</h3>';if(!sb)return h+'<p class="note">Nur auf der Live-Seite nach der Anmeldung mit Discord.</p>';if(!U.sess)return h+'<p class="note">Beschreibe deine Wunsch-Karte, die KI baut das Design. Dafür brauchst du die Discord-Anmeldung.</p><button class="b pri wide" data-a="login">Mit Discord anmelden</button>';
+  if(!U.lib&&!U.libBusy)setTimeout(loadLib,0);const T=(U.lib||[]).filter(x=>x.kind==='template'&&x.image);
+  return h+`<p class="note">Beschreibe, was für eine Karte du willst. Die KI baut das Design, dein Bild und deine Angaben oben kommen automatisch drauf. Die Vorlage wird in deinem Konto gespeichert.</p><label class="f">Was für eine Karte?<textarea id="ktp" rows="3" maxlength="600" placeholder="z. B. Ausweis für einen Mechaniker, orange und schwarz, Werkstatt-Look">${esc(a.tp||'')}</textarea></label><button class="b pri wide" data-a="runTpl"${a.busy||!U.me?.ai_enabled?' disabled':''}>${a.busy?'KI arbeitet … (10 bis 40 Sekunden)':'Vorlage erstellen · verbraucht 1 Guthaben'}</button>${U.me&&!U.me.ai_enabled?'<p class="note" style="color:var(--pink)">Die KI ist gerade ausgeschaltet.</p>':''}<p class="note">${credits()}</p><h3>Meine KI-Vorlagen</h3>${U.libBusy&&!U.lib?'<p class="note">Lade …</p>':T.length?'<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">'+T.map(x=>`<div style="position:relative"><img src="${x.image}" alt="${esc(x.name||'Vorlage')}" title="${esc(x.name||'')}" data-ktpl="${x.id}" style="width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;border:1px solid var(--line,#3a2a55);cursor:pointer;display:block"><button data-ktpldel="${x.id}" aria-label="Vorlage löschen" style="position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:0;background:#000a;color:#fff;font-weight:800;cursor:pointer">×</button></div>`).join('')+'</div><p class="note">Antippen, um eine Vorlage wieder zu benutzen. Kostet kein Guthaben.</p>':'<p class="note">Noch keine gespeichert.</p>'}`}
+async function loadLib(){if(!U.sess||U.libBusy)return;U.libBusy=true;try{U.lib=(await api('library_list')).items||[]}catch{U.lib=U.lib||[]}U.libBusy=false;if(S.tab==='rp')ui()}
+function buildKI(asset){const d=S.doc,img=[...d.layers].reverse().find(l=>l.type==='image'&&!l.rp&&!l.kitpl),r=S.rp,v=k=>(r[k]||'').trim(),name=[v('vn'),v('nn')].filter(Boolean).join(' ')||'NAME',bg=A[asset].img;d.layers=[];d.w=1536;d.h=1024;d.bg='#0e0a16';
+  const sc=Math.max(d.w/bg.naturalWidth,d.h/bg.naturalHeight);d.layers.push({id:uid(),type:'image',name:'KI-Vorlage',asset,x:768,y:512,w:bg.naturalWidth*sc,h:bg.naturalHeight*sc,rot:0,op:1,adj:{},lock:true,kitpl:true});
+  addShape({name:'Textfeld',x:1020,y:540,w:820,h:700,fill:'#000000',op:.5,radius:28});addShape({name:'Fotorahmen',x:330,y:540,w:440,h:700,fill:'#000000',op:.55,stroke:'#ffc23d',sw:5,radius:20});
+  if(img){const im=A[img.asset].img,s=Math.min(420/im.naturalWidth,680/im.naturalHeight);const l={...img,id:uid(),x:330,y:540,w:im.naturalWidth*s,h:im.naturalHeight*s,rot:0,hidden:false};delete l._c;d.layers.push(l)}
+  place(addText({name:'Kopf',text:(v('org')||'HONEYLAKE').toUpperCase(),font:'Anton',size:64,color:'#ffc23d',shadow:6}),650,220);
+  let y=330;[['Name',name],['Rang',v('rang')],['Beruf',v('job')],['Fraktion',v('frak')],['Familie',v('fam')]].forEach(([a,b])=>{if(!b)return;place(addText({name:a+' (Beschriftung)',text:a.toUpperCase(),font:'Montserrat',weight:500,size:24,color:'#ffc23d',shadow:0}),650,y);place(addText({name:a,text:b,font:'Montserrat',size:48,color:'#fff',shadow:4}),650,y+30);y+=108});
+  S.sel=null;commit();fit();ui()}
+async function runTpl(){const a=S.ai;a.tp=$('#ktp')?.value.trim()||'';if(a.tp.length<3)return toast('Bitte beschreibe deine Wunsch-Karte.');a.busy=true;ui();
+  try{const j=await api('generate',{prompt:TPLP(a.tp),size:'1536x1024'});const img=j.image;delete j.image;U.me={...U.me,...j};kib();const id=await loadAsset(img);buildKI(id);toast('Vorlage fertig.');
+    try{const r=await api('library_add',{kind:'template',name:a.tp.slice(0,80),image:toJpeg(A[id].img)});(U.lib=U.lib||[]).unshift({id:r.item.id,kind:'template',name:r.item.name,image:toJpeg(A[id].img,480)})}catch(e){toast('Vorlage erstellt, aber nicht gespeichert: '+e.message)}}
+  catch(e){toast(e.message);if(U.sess)refreshMe()}a.busy=false;ui()}
+async function useTpl(id){const x=(U.lib||[]).find(z=>z.id===id);if(!x)return;try{buildKI(await loadAsset(x.image));toast('Vorlage eingesetzt.')}catch(e){toast(e.message)}}
+async function delTpl(id){try{await api('library_delete',{id});U.lib=(U.lib||[]).filter(z=>z.id!==id);toast('Vorlage gelöscht.')}catch(e){toast(e.message)}ui()}
 function buildSpecial(kind){const img=firstImg(),r=S.rp,v=k=>(r[k]||'').trim(),name=[v('vn'),v('nn')].filter(Boolean).join(' ')||'NAME';const d=S.doc;d.layers=[];
   const put=(x,y,w,h)=>{if(!img)return addShape({name:'Fotoplatz',x:x+w/2,y:y+h/2,w,h,fill:'#00000033',stroke:'#00000055',sw:3});const im=A[img.asset].img,s=Math.min(w/im.naturalWidth,h/im.naturalHeight);const l={...img,id:uid(),x:x+w/2,y:y+h/2,w:im.naturalWidth*s,h:im.naturalHeight*s,rot:0};delete l._c;d.layers.push(l);return l};
   const ct=(o,y)=>{const t=addText({align:'center',shadow:0,...o});measure(t);t.x=d.w/2;t.y=y;return t};
@@ -287,7 +306,7 @@ const P={
   <h3>Angaben (alle freiwillig)</h3><div class="g2">${RPF.slice(0,10).map(f=>`<label class="f">${f[1]}<input type="text" id="rp_${f[0]}" data-rp="${f[0]}" value="${esc(r[f[0]])}"></label>`).join('')}</div>
   ${RPF.slice(10).map(f=>`<label class="f">${f[1]}<textarea rows="2" id="rp_${f[0]}" data-rp="${f[0]}">${esc(r[f[0]])}</textarea></label>`).join('')}
   <button class="b pri wide" data-a="rpGo">Charakter-Karte einfügen / aktualisieren</button>
-  <h3>Sonder-Vorlagen</h3><p class="note">Nutzen dein Bild und die Angaben oben. Ersetzt das aktuelle Layout.</p><div class="row"><button class="b" data-a="wanted">Fahndungsplakat</button><button class="b" data-a="ausweis">Dienstausweis</button></div>`},
+  <h3>Sonder-Vorlagen</h3><p class="note">Nutzen dein Bild und die Angaben oben. Ersetzt das aktuelle Layout.</p><div class="row"><button class="b" data-a="wanted">Fahndungsplakat</button><button class="b" data-a="ausweis">Dienstausweis</button></div>${kiTplUI()}`},
  stick(){return `<h3>HoneyLake-Sticker</h3><div class="chips">${STK.map(s=>`<button class="em" data-stk="${s[0]}" aria-label="Sticker ${s[1]}" title="${s[1]}"><img src="stickers/${s[0]}.webp" alt="" style="width:36px;height:36px;object-fit:contain;pointer-events:none"></button>`).join('')}<button class="b" data-stk="logo">HoneyLake-Logo</button></div><h3>Emojis</h3><div class="chips">${['🚓','🚨','💰','💵','👑','🔥','⭐','💎','🍯','🐝','🏎️','🔫','🎲','🍔','❤️','💀','🎉','🌴'].map(e=>`<button class="em" data-em="${e}" aria-label="Sticker ${e}">${e}</button>`).join('')}</div>
   <h3>Rahmen und Effekte</h3><div class="row"><button class="b" data-a="frP">Neon-Rahmen Pink</button><button class="b" data-a="frG">Neon-Rahmen Gold</button><button class="b" data-a="blau">Blaulicht</button><button class="b" data-a="badge">HoneyLake-Schriftzug</button><button class="b" data-a="bar">Farbbalken</button></div>
   ${L()?.type==='shape'&&L().kind!=='spot'?`<h3>Ausgewählte Form</h3><div class="row"><span class="note">Farbe</span><input type="color" data-col="${L().fill?'fill':'stroke'}" value="${(L().fill||L().stroke||'#ff3fa4').slice(0,7)}" aria-label="Formfarbe"></div>${sl('op','Deckkraft',0,100,(L().op??1)*100,'lp')}`:''}`},
@@ -314,7 +333,7 @@ function ui(){$('#nav').innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?'on
   if(S.tab==='proj')pjAll().then(a=>{const e=$('#pjl');if(!e)return;e.innerHTML=a===null?'<p class="note">Dieser Browser erlaubt hier kein lokales Speichern.</p>':a.length?a.map(p=>`<div class="pj"><img src="${p.thumb}" alt=""><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><div class="note">${new Date(p.ts).toLocaleString('de-DE')}</div></div><button class="b" data-pl="${p.id}">Öffnen</button><button class="b" data-pd="${p.id}" aria-label="Projekt löschen">🗑</button></div>`).join(''):'<p class="note">Noch keine gespeicherten Projekte.</p>'})}
 const rpLive=()=>{if(S.doc.layers.some(l=>l.rp))buildRP(true)};
 function order(id,dir){const a=S.doc.layers,i=a.findIndex(l=>l.id===id),j=i+dir;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]]}
-const ACT={login(){login()},logout(){sb?.auth.signOut()},runAI(){runAI()},up(){$('#file').click()},logo(){onFile.logo=1;$('#file').click()},
+const ACT={runTpl(){runTpl()},login(){login()},logout(){sb?.auth.signOut()},runAI(){runAI()},up(){$('#file').click()},logo(){onFile.logo=1;$('#file').click()},
  size(){const w=Math.max(64,Math.min(7680,+$('#fw').value||0)),h=Math.max(64,Math.min(7680,+$('#fh').value||0));setFormat(w,h)},
  crop(){const d=S.doc;S.crop={x:d.w*.1,y:d.h*.1,w:d.w*.8,h:d.h*.8};S.sel=null;ui()},cropOk(){applyCrop()},cropNo(){S.crop=null;ui()},bgT(){S.doc.bg=S.doc.bg?'':'#0f0a17';commit();ui()},
  rl(){const l=L();l.rot=(l.rot||0)-90;commit();rq()},rr(){const l=L();l.rot=(l.rot||0)+90;commit();rq()},fx(){const l=L();l.fx=!l.fx;commit();rq()},fy(){const l=L();l.fy=!l.fy;commit();rq()},
@@ -336,6 +355,8 @@ $('#side').addEventListener('click',e=>{const b=e.target.closest('button,[data-s
   if(D.qa){const k=$('#kp');k.value=QA[+D.qa][1];k.focus();return}
   if(D.sty){const k=$('#kp');k.value=(k.value.replace(/\s*Stil: .*$/,'')+' Stil: '+D.sty+'.').trim();return}
   if(D.hist){$('#kp').value=S.ai.hist[+D.hist];return}
+  if(D.ktpldel)return delTpl(D.ktpldel);
+  if(D.ktpl)return useTpl(D.ktpl);
   if(D.fmt){const f=FORMATS[+D.fmt];return setFormat(f[1],f[2])}
   if(D.look&&l){l.adj={...LOOKS[D.look]};commit();return ui()}
   if(D.al&&l){l.align=D.al;commit();return ui()}
@@ -349,7 +370,7 @@ $('#side').addEventListener('click',e=>{const b=e.target.closest('button,[data-s
   if(D.pl)return pjLoad(D.pl);if(D.pd)return pjDel(D.pd)});
 $('#side').addEventListener('input',e=>{const t=e.target,D=t.dataset,l=L();
   if(D.rp){S.rp[D.rp]=t.value;return}
-  if(t.id==='kp')return;
+  if(t.id==='kp'||t.id==='ktp')return;
   if(D.st){const st=S.rp.st||(S.rp.st={});st[D.st]=D.st==='sc'?+t.value:t.value;const o=t.parentElement.querySelector('[data-o]');if(o)o.textContent=t.value;if(D.st==='font'&&t.value)document.fonts.load(`700 20px "${t.value}"`).then(rpLive);return rpLive()}
   if(t.id==='bgc'){S.doc.bg=t.value;return rq()}
   if(!l)return;const o=t.parentElement.querySelector('[data-o]');if(o)o.textContent=t.value;
@@ -359,7 +380,7 @@ $('#side').addEventListener('input',e=>{const t=e.target,D=t.dataset,l=L();
   else if(t.id==='tintc'){l.adj=l.adj||{};l.adj.tint=t.value;if(!l.adj.tintAmt){l.adj.tintAmt=12}}
   else if(t.id==='tt'){l.text=t.value||' '}else if(t.id==='tf'){l.font=t.value;document.fonts.load(`700 20px "${t.value}"`).then(rq)}
   rq()});
-$('#side').addEventListener('change',e=>{const t=e.target;if(t.id==='kp'||t.dataset.rp||t.id==='pjn'||t.id==='en'||t.id==='fw'||t.id==='fh')return;commit();if(t.id==='bgc'||t.id==='tintc')ui()});
+$('#side').addEventListener('change',e=>{const t=e.target;if(t.id==='kp'||t.id==='ktp'||t.dataset.rp||t.id==='pjn'||t.id==='en'||t.id==='fw'||t.id==='fh')return;commit();if(t.id==='bgc'||t.id==='tintc')ui()});
 $('#file').addEventListener('change',e=>{onFile(e.target.files[0]);e.target.value=''});
 $('#kib').onclick=()=>{if(sb&&!U.sess)return login();S.tab='ki';ui()};
 $('#bInfo0').onclick=()=>welcome(true);
@@ -371,7 +392,7 @@ addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)
   else if((e.key==='Delete'||e.key==='Backspace')&&S.sel){S.doc.layers=S.doc.layers.filter(l=>l.id!==S.sel);S.sel=null;commit();ui()}});
 addEventListener('resize',fit);
 function start(d){if(d&&d.rp)S.rp=d.rp;commit();fit();ui();document.fonts?.ready.then(rq);FONTS.forEach(f=>document.fonts?.load(`700 20px "${f}"`).then(rq).catch(()=>{}))}
-kib();if(sb)sb.auth.onAuthStateChange((_e,x)=>{U.sess=x;setTimeout(()=>{if(x){$('#wel')?.remove();refreshMe()}else{U.me=null;kib();if(S.tab==='ki')ui()}},0)});
+kib();if(sb)sb.auth.onAuthStateChange((_e,x)=>{U.sess=x;setTimeout(()=>{if(x){$('#wel')?.remove();refreshMe()}else{U.me=null;U.lib=null;kib();if(S.tab==='ki')ui()}},0)});
 const FEAT=[['Fotostudio','Eigene Bilder und GTA-Screenshots mit Looks, Reglern, Zuschnitt und Formaten für TikTok, Discord und Twitch bearbeiten.'],['Charakter-Karten','RP-Karten mit Name, Rang, Geld und Motto, dazu Fahndungsplakat und Dienstausweis. Schrift und Farben frei wählbar.'],['Texte und Sticker','Texte mit Kontur und Leuchten, HoneyLake-Sticker, alles als Ebenen verschiebbar.'],['KI-Bildstudio','Bilder per KI verschönern, Hintergrund tauschen oder neue Bilder aus Text erstellen. Mit Discord-Anmeldung täglich kostenlose KI-Bilder.'],['Speichern','Als PNG, JPG oder WebP bis 4K herunterladen. Projekte bleiben auf deinem Gerät.']];
 function welcome(info){$('#wel')?.remove();const d=document.createElement('div');d.id='wel';d.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(10,6,18,.88);display:flex;align-items:flex-start;justify-content:center;padding:22px;overflow:auto';const li=!!U.sess||!sb;d.innerHTML='<div style="max-width:380px;width:100%;margin:auto;background:#1a1226;border:1px solid #3a2a55;border-radius:18px;padding:22px"><div style="text-align:center"><img src="logo.webp" alt="" style="width:110px;height:auto"><h2 style="margin:8px 0 4px;font-size:19px">HoneyLake Creative Studio</h2><p style="margin:0 0 14px;opacity:.8;font-size:14px">Das Fotostudio der HoneyLake-Community. Kostenlos im Browser.</p></div>'+FEAT.map(f=>'<p style="margin:0 0 10px;font-size:13.5px;line-height:1.4"><b style="color:var(--gold)">'+f[0]+'</b><br><span style="opacity:.85">'+f[1]+'</span></p>').join('')+(li?'':'<button class="b pri wide" id="welL" style="margin-top:8px">Mit Discord anmelden</button>')+'<button class="b wide" id="welX" style="margin-top:10px">'+(li||info?'Schließen':'Ohne Anmeldung weiter')+'</button></div>';document.body.appendChild(d);if($('#welL'))$('#welL').onclick=login;$('#welX').onclick=()=>d.remove()}
 if(sb)sb.auth.getSession().then(({data})=>{if(data.session)return;const loc=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&!/autologin=1/.test(location.search),err=/error/.test(location.hash+location.search);let tried=true;try{tried=!!sessionStorage.getItem('hlcs_al');if(!tried)sessionStorage.setItem('hlcs_al','1')}catch{tried=true}if(loc)return;if(!tried&&!err)login();else welcome()}).catch(()=>{});
